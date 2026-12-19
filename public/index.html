@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+
+<title>Prediksi Bola Dunia</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ padding:18px;
+ background:#101827;
+ color:#f1f5f9;
+ font:16px/1.5 Arial,sans-serif
+}
+
+main{
+ max-width:1000px;
+ margin:auto
+}
+
+h1{
+ color:#38d99b;
+ font-size:clamp(28px,5vw,42px)
+}
+
+h2{font-size:25px}
+
+.muted{color:#94a3b8}
+
+.panel{
+ background:#1e293b;
+ padding:20px;
+ border-radius:16px;
+ margin:16px 0;
+ border:1px solid #29384d
+}
+
+button{
+ background:#10b981;
+ color:#06251c;
+ border:0;
+ padding:12px 17px;
+ border-radius:9px;
+ font-weight:bold;
+ cursor:pointer;
+ font-size:14px
+}
+
+button:disabled{
+ opacity:.5;
+ cursor:wait
+}
+
+button.secondary{
+ background:#26364a;
+ color:#f1f5f9;
+ border:1px solid #475569
+}
+
+.match{
+ padding:20px 0;
+ border-bottom:1px solid #475569
+}
+
+.match:last-child{border:0}
+
+.match-title{
+ font-size:19px;
+ font-weight:bold
+}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:9px;
+ margin:12px 0
+}
+
+.metric{
+ background:#26364a;
+ border-radius:10px;
+ padding:12px 8px;
+ text-align:center
+}
+
+.metric strong{
+ display:block;
+ color:#38d99b;
+ font-size:21px;
+ margin-top:3px
+}
+
+.metric small{color:#cbd5e1}
+
+.bar{
+ display:flex;
+ overflow:hidden;
+ height:12px;
+ border-radius:20px;
+ background:#334155;
+ margin:12px 0
+}
+
+.bar span{height:100%}
+
+.home{background:#10b981}
+.draw{background:#f59e0b}
+.away{background:#3b82f6}
+
+.sub{
+ background:#172538;
+ border-radius:12px;
+ padding:14px;
+ margin-top:14px
+}
+
+.pill{
+ display:inline-block;
+ border-radius:20px;
+ padding:4px 10px;
+ font-size:12px;
+ font-weight:bold
+}
+
+.high{
+ color:#6ee7b7;
+ background:#064e3b
+}
+
+.medium{
+ color:#fcd34d;
+ background:#78350f
+}
+
+.low{
+ color:#fca5a5;
+ background:#7f1d1d
+}
+
+.error{color:#fca5a5}
+.success{color:#6ee7b7}
+
+.score{
+ font-size:28px;
+ font-weight:bold;
+ color:#38d99b
+}
+
+.note{
+ font-size:13px;
+ color:#94a3b8
+}
+
+.top{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ flex-wrap:wrap
+}
+
+/* FILTER */
+
+.filter-box{
+ background:#172538;
+ padding:16px;
+ border-radius:12px;
+ margin:18px 0;
+ border:1px solid #334155
+}
+
+.filter-box label{
+ display:block;
+ color:#38d99b;
+ font-weight:bold;
+ margin:12px 0 6px
+}
+
+.filter-box input,
+.filter-box select{
+ display:block;
+ width:100%;
+ padding:13px;
+ border-radius:9px;
+ border:1px solid #475569;
+ background:#26364a;
+ color:white;
+ font-size:15px
+}
+
+.filter-box input:focus,
+.filter-box select:focus{
+ outline:2px solid #10b981
+}
+
+.filter-count{
+ color:#38d99b;
+ font-weight:bold;
+ margin-top:12px
+}
+
+.filter-actions{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin-top:14px
+}
+
+/* PAGINATION */
+
+.pagination{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:8px;
+ flex-wrap:wrap;
+ padding-top:20px
+}
+
+.page-info{
+ color:#94a3b8;
+ font-size:14px;
+ text-align:center;
+ margin:12px 0
+}
+
+.empty{
+ text-align:center;
+ padding:30px 10px;
+ color:#94a3b8
+}
+
+@media(max-width:520px){
+
+ body{padding:12px}
+
+ .panel{padding:15px}
+
+ .grid{gap:5px}
+
+ .metric{padding:10px 3px}
+
+ .metric strong{font-size:18px}
+
+ .match-title{font-size:18px}
+
+ h2{font-size:22px}
+
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+<h1>⚽ Prediksi Bola Dunia</h1>
+
+<p class="muted">
+Analisis jadwal pertandingan dan probabilitas
+berdasarkan odds pasar.
+</p>
+
+<!-- STATUS -->
+
+<section class="panel">
+
+<h2>Status koneksi</h2>
+
+<p id="status">Memeriksa server...</p>
+
+<button id="load" onclick="loadMatches(true)">
+Muat pertandingan
+</button>
+
+<p class="note">
+Sumber data: OddsAPI.dev / 1xBet.
+</p>
+
+</section>
+
+<!-- JADWAL -->
+
+<section class="panel">
+
+<div class="top">
+
+<h2>Jadwal dan Analisis Prediksi</h2>
+
+<span id="updated" class="muted"></span>
+
+</div>
+
+<!-- FILTER -->
+
+<div class="filter-box">
+
+<h3>🔎 Filter Pertandingan</h3>
+
+<label for="categoryFilter">
+Kategori liga dan negara
+</label>
+
+<select id="categoryFilter">
+<option value="all">🌍 Semua Liga</option>
+<option value="ucl">🏆 UEFA Champions League (UCL)</option>
+<option value="uel">🏆 UEFA Europa League (UEL)</option>
+<option value="uecl">🏆 UEFA Conference League (UECL)</option>
+<option value="england">🏴 Inggris</option>
+<option value="spain">🇪🇸 Spanyol</option>
+<option value="germany">🇩🇪 Jerman</option>
+<option value="italy">🇮🇹 Italia</option>
+<option value="netherlands">🇳🇱 Belanda</option>
+<option value="turkey">🇹🇷 Turki</option>
+<option value="belgium">🇧🇪 Belgia</option>
+<option value="other">🌍 Negara lainnya</option>
+</select>
+
+<label for="leagueFilter">
+Kompetisi tertentu
+</label>
+
+<select id="leagueFilter">
+<option value="all">Semua kompetisi</option>
+</select>
+
+<label for="searchTeam">
+Cari klub atau liga
+</label>
+
+<input
+ id="searchTeam"
+ type="search"
+ placeholder="Contoh: Real Madrid, Arsenal..."
+>
+
+<label for="sortFilter">
+Urutan pertandingan
+</label>
+
+<select id="sortFilter">
+<option value="time">Waktu terdekat</option>
+<option value="time-desc">Waktu terjauh</option>
+<option value="home">Nama klub A-Z</option>
+<option value="league">Nama liga A-Z</option>
+</select>
+
+<div class="filter-actions">
+
+<button onclick="resetFilters()">
+Reset Filter
+</button>
+
+<button
+ class="secondary"
+ onclick="loadMatches(true)"
+>
+↻ Perbarui Data
+</button>
+
+</div>
+
+<div class="filter-count" id="filterCount">
+Menunggu data...
+</div>
+
+</div>
+
+<!-- HASIL -->
+
+<div id="matches">
+Memuat jadwal pertandingan...
+</div>
+
+<!-- PAGINATION -->
+
+<div id="pagination"></div>
+
+</section>
+
+<p class="note">
+Probabilitas adalah estimasi dari odds pasar yang
+dinormalisasi, bukan jaminan hasil pertandingan.
+Prediksi skor hanya ditampilkan apabila market
+Correct Score tersedia.
+</p>
+
+</main>
+
+<script>
+
+/* =====================
+   KONFIGURASI
+===================== */
+
+const $ = id => document.getElementById(id);
+
+const PAGE_SIZE = 30;
+
+let allMatches = [];
+
+let filteredMatches = [];
+
+let currentPage = 1;
+
+/* =====================
+   ESCAPE HTML
+===================== */
+
+function esc(value){
+
+ return String(value ?? "").replace(
+  /[&<>"']/g,
+  c => ({
+   "&":"&amp;",
+   "<":"&lt;",
+   ">":"&gt;",
+   '"':"&quot;",
+   "'":"&#39;"
+  }[c])
+ );
+
+}
+
+/* =====================
+   FORMAT TANGGAL
+===================== */
+
+function date(value){
+
+ if(!value) return "Jadwal belum tersedia";
+
+ const d = new Date(value);
+
+ if(isNaN(d)) return String(value);
+
+ return new Intl.DateTimeFormat(
+  "id-ID",
+  {
+   dateStyle:"medium",
+   timeStyle:"short",
+   timeZone:"Asia/Jakarta"
+  }
+ ).format(d) + " WIB";
+
+}
+
+/* =====================
+   FORMAT ANGKA
+===================== */
+
+function pct(value){
+
+ const n = Number(value);
+
+ return Number.isFinite(n)
+  ? n.toFixed(1) + "%"
+  : "Belum tersedia";
+
+}
+
+function tile(label,value){
+
+ return `
+ <div class="metric">
+  <small>${label}</small>
+  <strong>${value}</strong>
+ </div>
+ `;
+
+}
+
+/* =====================
+   KLASIFIKASI LIGA
+===================== */
+
+function classifyLeague(league){
+
+ const l = String(league || "")
+  .toLowerCase()
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g,"");
+
+ // Kompetisi Eropa
+
+ if(
+  /uefa champions league|champions league|ucl/.test(l)
+ ) return "ucl";
+
+ if(
+  /uefa europa league|europa league|\buel\b/.test(l)
+ ) return "uel";
+
+ if(
+  /uefa conference league|conference league|\buecl\b/.test(l)
+ ) return "uecl";
+
+ // Inggris
+
+ if(
+  /premier league|championship|league one|league two|fa cup|efl cup|carabao cup|community shield/.test(l)
+ ) return "england";
+
+ // Spanyol
+
+ if(
+  /la liga|laliga|segunda division|primera division|copa del rey/.test(l)
+ ) return "spain";
+
+ // Jerman
+
+ if(
+  /bundesliga|2\. bundesliga|3\. liga|dfb pokal/.test(l)
+ ) return "germany";
+
+ // Italia
+
+ if(
+  /serie a|serie b|serie c|coppa italia|supercoppa italiana/.test(l)
+ ) return "italy";
+
+ // Belanda
+
+ if(
+  /eredivisie|eerste divisie|knvb beker/.test(l)
+ ) return "netherlands";
+
+ // Turki
+
+ if(
+  /super lig|1\. lig|turkish cup|turkiye kupasi/.test(l)
+ ) return "turkey";
+
+ // Belgia
+
+ if(
+  /jupiler pro league|belgian pro league|challenger pro league|belgian cup/.test(l)
+ ) return "belgium";
+
+ return "other";
+
+}
+
+/* =====================
+   MEMBANGUN FILTER LIGA
+===================== */
+
+function buildLeagueFilter(){
+
+ const select = $("leagueFilter");
+
+ const previous = select.value;
+
+ const leagues = [
+  ...new Set(
+   allMatches.map(
+    m => String(m.league || "Tidak diketahui")
+   )
+  )
+ ].sort((a,b)=>a.localeCompare(b));
+
+ select.innerHTML =
+  '<option value="all">Semua kompetisi</option>' +
+  leagues.map(league =>
+   `<option value="${esc(league)}">${esc(league)}</option>`
+  ).join("");
+
+ if(leagues.includes(previous)){
+  select.value = previous;
+ }
+
+}
+
+/* =====================
+   RENDER PERTANDINGAN
+===================== */
+
+function render(match){
+
+ const p = match.probabilities;
+
+ const o = match.overUnder25;
+ const overUnderLines = match.overUnderLines || (o ? {"2.5": o} : null);
+
+ const b = match.btts;
+
+ const confidence = match.confidence || "Rendah";
+
+ const qualityClass =
+  confidence === "Tinggi"
+   ? "high"
+   : confidence === "Sedang"
+     ? "medium"
+     : "low";
+
+ const odds =
+  match.odds1 != null &&
+  match.oddsX != null &&
+  match.odds2 != null
+   ? `1: ${esc(match.odds1)} | X: ${esc(match.oddsX)} | 2: ${esc(match.odds2)}`
+   : "Odds 1X2 belum lengkap";
+
+ let probabilityHTML = "";
+
+ if(p){
+
+  const home = Number(p.home) || 0;
+  const draw = Number(p.draw) || 0;
+  const away = Number(p.away) || 0;
+
+  probabilityHTML = `
+
+  <div class="grid">
+
+   ${tile("Menang 1",pct(home))}
+   ${tile("Seri X",pct(draw))}
+   ${tile("Menang 2",pct(away))}
+
+  </div>
+
+  <div class="bar">
+
+   <span class="home"
+    style="width:${home}%"></span>
+
+   <span class="draw"
+    style="width:${draw}%"></span>
+
+   <span class="away"
+    style="width:${away}%"></span>
+
+  </div>
+
+  `;
+
+ }else{
+
+  probabilityHTML = `
+   <p class="muted">
+   Probabilitas 1X2 belum tersedia.
+   </p>
+  `;
+
+ }
+
+ let predictionHTML = match.prediction
+  ? `
+   <div class="score">
+    ${esc(match.prediction.score)}
+   </div>
+
+   <p class="note">
+    ${esc(match.prediction.method)}
+   </p>
+  `
+  : `
+   <p class="muted">
+   Prediksi skor belum tersedia dari market provider.
+   </p>
+  `;
+
+ let goalsHTML = overUnderLines
+  ? `
+   <div class="grid">
+    ${["1.5","2.5","3.5"].filter(line => overUnderLines[line]).map(line =>
+      tile("Over " + line, pct(overUnderLines[line].over)) +
+      tile("Under " + line, pct(overUnderLines[line].under))
+    ).join("")}
+   </div>
+  `
+  : `
+   <p class="muted">
+   Odds Over/Under belum tersedia dari provider.
+   </p>
+  `;
+
+ let bttsHTML = b
+  ? `
+   <div class="grid">
+    ${tile("BTTS Ya",pct(b.yes))}
+    ${tile("BTTS Tidak",pct(b.no))}
+   </div>
+  `
+  : `
+   <p class="muted">
+   Odds BTTS belum tersedia.
+   </p>
+  `;
+
+ return `
+
+ <article class="match">
+
+  <div class="match-title">
+   ${esc(match.home)} vs ${esc(match.away)}
+  </div>
+
+  <p class="muted">
+   ${esc(match.league)}
+  </p>
+
+  <p>
+   🕒 ${esc(date(match.kickoff))}
+  </p>
+
+  <p>
+   <b>Odds 1X2:</b> ${odds}
+  </p>
+
+  <small class="muted">
+   ${esc(match.oddsSource)}
+  </small>
+
+  <p>
+   <b>Kelengkapan data:</b>
+
+   <span class="pill ${qualityClass}">
+    ${esc(confidence)}
+   </span>
+
+   <span class="note">
+    (${esc(match.dataQuality || "0/4")})
+   </span>
+  </p>
+
+  <div class="sub">
+
+   <h3>📊 Probabilitas pasar 1X2</h3>
+
+   ${probabilityHTML}
+
+  </div>
+
+  <div class="sub">
+
+   <h3>🎯 Prediksi skor</h3>
+
+   ${predictionHTML}
+
+  </div>
+
+  <div class="sub">
+
+   <h3>⚽ Over / Under</h3>
+
+   ${goalsHTML}
+
+  </div>
+
+  <div class="sub">
+
+   <h3>🥅 Both Teams To Score</h3>
+
+   ${bttsHTML}
+
+  </div>
+
+  ${
+   match.marketNote
+    ? `<p class="note">${esc(match.marketNote)}</p>`
+    : ""
+  }
+
+ </article>
+
+ `;
+
+}
+
+/* =====================
+   FILTER PERTANDINGAN
+===================== */
+
+function applyFilters(){
+
+ const category = $("categoryFilter").value;
+
+ const league = $("leagueFilter").value;
+
+ const search = $("searchTeam")
+  .value
+  .toLowerCase()
+  .trim();
+
+ const sort = $("sortFilter").value;
+
+ filteredMatches = allMatches.filter(match => {
+
+  const categoryMatch =
+   category === "all" ||
+   classifyLeague(match.league) === category;
+
+  const leagueMatch =
+   league === "all" ||
+   String(match.league || "Tidak diketahui") === league;
+
+  const text = (
+   String(match.home || "") + " " +
+   String(match.away || "") + " " +
+   String(match.league || "")
+  ).toLowerCase();
+
+  const searchMatch =
+   !search || text.includes(search);
+
+  return (
+   categoryMatch &&
+   leagueMatch &&
+   searchMatch
+  );
+
+ });
+
+ // SORTING
+
+ filteredMatches.sort((a,b)=>{
+
+  if(sort === "home"){
+   return String(a.home).localeCompare(
+    String(b.home)
+   );
+  }
+
+  if(sort === "league"){
+   return String(a.league).localeCompare(
+    String(b.league)
+   );
+  }
+
+  const ta = Date.parse(a.kickoff);
+  const tb = Date.parse(b.kickoff);
+
+  const va = Number.isFinite(ta)
+   ? ta
+   : Infinity;
+
+  const vb = Number.isFinite(tb)
+   ? tb
+   : Infinity;
+
+  return sort === "time-desc"
+   ? vb - va
+   : va - vb;
+
+ });
+
+ currentPage = 1;
+
+ renderPage();
+
+}
+
+/* =====================
+   PAGINATION
+===================== */
+
+function renderPage(){
+
+ const total = filteredMatches.length;
+
+ const totalPages = Math.max(
+  1,
+  Math.ceil(total / PAGE_SIZE)
+ );
+
+ currentPage = Math.min(
+  currentPage,
+  totalPages
+ );
+
+ const start = (currentPage - 1) * PAGE_SIZE;
+
+ const end = Math.min(
+  start + PAGE_SIZE,
+  total
+ );
+
+ $("filterCount").textContent =
+  `${total} pertandingan ditemukan dari ${allMatches.length} jadwal`;
+
+ if(!total){
+
+  $("matches").innerHTML = `
+   <div class="empty">
+    <h3>⚽ Tidak ada pertandingan</h3>
+    <p>Coba ubah filter atau kata pencarian.</p>
+   </div>
+  `;
+
+  $("pagination").innerHTML = "";
+
+  return;
+
+ }
+
+ const pageMatches = filteredMatches.slice(
+  start,
+  end
+ );
+
+ $("matches").innerHTML =
+  pageMatches.map(render).join("");
+
+ $("pagination").innerHTML = `
+
+  <div class="page-info">
+   Menampilkan ${start+1}–${end}
+   dari ${total} pertandingan
+   <br>
+   Halaman ${currentPage} dari ${totalPages}
+  </div>
+
+  <div class="pagination">
+
+   <button
+    class="secondary"
+    onclick="changePage(1)"
+    ${currentPage===1?"disabled":""}
+   >
+    « Awal
+   </button>
+
+   <button
+    class="secondary"
+    onclick="changePage(${currentPage-1})"
+    ${currentPage===1?"disabled":""}
+   >
+    ‹ Sebelumnya
+   </button>
+
+   <button
+    class="secondary"
+    onclick="changePage(${currentPage+1})"
+    ${currentPage===totalPages?"disabled":""}
+   >
+    Berikutnya ›
+   </button>
+
+   <button
+    class="secondary"
+    onclick="changePage(${totalPages})"
+    ${currentPage===totalPages?"disabled":""}
+   >
+    Akhir »
+   </button>
+
+  </div>
+
+ `;
+
+}
+
+function changePage(page){
+
+ const totalPages = Math.max(
+  1,
+  Math.ceil(filteredMatches.length / PAGE_SIZE)
+ );
+
+ if(page < 1 || page > totalPages){
+  return;
+ }
+
+ currentPage = page;
+
+ renderPage();
+
+ window.scrollTo({
+  top: $("matches").offsetTop - 20,
+  behavior: "smooth"
+ });
+
+}
+
+/* =====================
+   RESET FILTER
+===================== */
+
+function resetFilters(){
+
+ $("categoryFilter").value = "all";
+
+ $("leagueFilter").value = "all";
+
+ $("searchTeam").value = "";
+
+ $("sortFilter").value = "time";
+
+ applyFilters();
+
+}
+
+/* =====================
+   LOAD DATA
+===================== */
+
+async function loadMatches(force = false){
+
+ const btn = $("load");
+
+ const status = $("status");
+
+ const output = $("matches");
+
+ btn.disabled = true;
+
+ btn.textContent = "Memuat...";
+
+ status.textContent =
+  "Menghubungkan ke backend...";
+
+ output.textContent =
+  "Mengambil jadwal pertandingan...";
+
+ $("updated").textContent = "";
+
+ try{
+
+  const healthResponse = await fetch(
+   "/api/health",
+   {cache:"no-store"}
+  );
+
+  if(!healthResponse.ok){
+   throw Error("Backend tidak merespons.");
+  }
+
+  const health = await healthResponse.json();
+
+  if(!health.providerConfigured){
+
+   status.innerHTML =
+    '<span class="error">ODDS_API_KEY belum dipasang.</span>';
+
+   throw Error(
+    "Pasang ODDS_API_KEY di Environment Variables Render."
+   );
+
+  }
+
+  status.innerHTML =
+   '<span class="success">✓ Backend dan API Key terhubung.</span>';
+
+  const url = force
+   ? "/api/football/1xbet?refresh=1"
+   : "/api/football/1xbet";
+
+  const response = await fetch(
+   url,
+   {cache:"no-store"}
+  );
+
+  const data = await response.json();
+
+  if(!response.ok || !data.success){
+
+   throw Error(
+    data.error || "Gagal mengambil jadwal."
+   );
+
+  }
+
+  if(!Array.isArray(data.matches)){
+
+   throw Error(
+    "Data pertandingan tidak valid."
+   );
+
+  }
+
+  // Simpan seluruh jadwal yang dikirim backend.
+
+  allMatches = data.matches;
+
+  // Bangun filter berdasarkan semua kompetisi.
+
+  buildLeagueFilter();
+
+  // Terapkan filter dan tampilkan halaman pertama.
+
+  applyFilters();
+
+  const updated = date(data.updatedAt);
+
+  $("updated").textContent =
+   `Update ${updated}`;
+
+  if(data.stale){
+   status.innerHTML =
+    `<span class="error">⚠ Menampilkan cache lama (${Number(data.cacheAgeSeconds || 0)} detik). ${esc(data.notice || "Provider sedang bermasalah.")}</span>`;
+  }else{
+   status.innerHTML =
+    `<span class="success">
+     ✓ ${data.count} jadwal berhasil dimuat.
+     ${data.analyzedCount} pertandingan diminta analisis odds.
+    </span>`;
+  }
+
+ }catch(error){
+
+  status.innerHTML =
+   '<span class="error">Koneksi atau pengambilan data gagal.</span>';
+
+  if(!allMatches.length){
+   output.innerHTML =
+    `<p class="error">${esc(error.message)}</p>`;
+   $("pagination").innerHTML = "";
+   $("filterCount").textContent = "Data belum tersedia.";
+  }else{
+   status.innerHTML =
+    `<span class="error">Pembaruan gagal; data yang sudah tampil tetap dipertahankan. ${esc(error.message)}</span>`;
+  }
+
+ }finally{
+
+  btn.disabled = false;
+
+  btn.textContent = "Muat pertandingan";
+
+ }
+
+}
+
+/* =====================
+   EVENT LISTENERS
+===================== */
+
+$("categoryFilter").addEventListener(
+ "change",
+ applyFilters
+);
+
+$("leagueFilter").addEventListener(
+ "change",
+ applyFilters
+);
+
+$("searchTeam").addEventListener(
+ "input",
+ applyFilters
+);
+
+$("sortFilter").addEventListener(
+ "change",
+ applyFilters
+);
+
+// Jalankan ketika halaman dibuka.
+
+loadMatches();
+
+</script>
+
+</body>
+</html>
